@@ -1,0 +1,16 @@
+set(CMAKE_AUTOMOC ON)
+
+find_package(Qt6 REQUIRED COMPONENTS Core Network WebSockets)
+
+qt_add_executable(ServerEngine
+    main.cpp
+    OrderBook.cpp
+    TradeServer.h
+)
+target_include_directories(ServerEngine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+target_link_libraries(ServerEngine PRIVATE
+    Qt6::Core
+    Qt6::Network
+    Qt6::WebSockets
+)
