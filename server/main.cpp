@@ -1,5 +1,5 @@
 #include <QCoreApplication>
-#include "TradeServer.h"
+#include <TradeServer.h>
 
 int main(int argc, char *argv[]) {
     QCoreApplication app(argc, argv);

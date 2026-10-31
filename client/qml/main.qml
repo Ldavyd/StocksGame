@@ -12,6 +12,9 @@ Window {
 
     property double lastPrice: 50.0
 
+    ListModel { id: asksModel }
+    ListModel { id: bidsModel }
+
     WebSocket {
         id: socket
         url: "ws://localhost:12345"
@@ -30,6 +33,17 @@ Window {
             if (data.type === "TRADE_OCCURED") {
                 lastPrice = data.price;
                 console.log("KOTES TORTENT: " + data.quantity + " db @ " + data.price + "$");
+            } else if (data.type === "ORDER_BOOK_UPDATE") {
+                asksModel.clear();
+                bidsModel.clear();
+
+                for (let i = data.asks.length - 1; i >= 0; i--) {
+                    asksModel.append({price: data.asks[i].price, volume: data.asks[i].volume});
+                }
+
+                for (let x = 0; x < data.bids.length; x++) {
+                    bidsModel.append({price: data.bids[x].price, volume: data.bids[x].volume});
+                }
             }
         }
     }
@@ -60,41 +74,93 @@ Window {
             spacing: 20
 
             Rectangle {
-                Layout.fillWidth: true
+                Layout.preferredWidth: 350
                 Layout.fillHeight: true
                 color: "#1E293B"
                 radius: 8
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 20
-                    spacing: 20
+                    anchors.margins: 10
+                    spacing: 10
 
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
+                    Text {
+                        text: "ORDER BOOK (TECH)"
                         color: "#94A3B8"
-                        radius: 3
+                        font.pixelSize: 14
+                        font.bold: true
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.bottomMargin: 10
+                    }
+
+                    RowLayout {
+                        Layout.fillHeight: true
+                        Layout.bottomMargin: 5
 
                         Text {
-                            text: "R1"
-                            color: "#F8FAFC"
+                            text: "price"
+                            color: "#64748B"
+                            Layout.fillWidth: true
+                        }
+
+                        Text {
+                            text: "qyt"
+                            color: "#64748B"
+                            Layout.alignment: Qt.AlignRight
+                        }
+                    }
+
+                    ListView {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        model: asksModel
+                        delegate: RowLayout {
+                            width: ListView.view.width
+                            height: 24
+                            Text {
+                                text: model.price.toFixed(2)
+                                color: "#EF4444"
+                                font.family: "Courier"
+                                Layout.fillWidth: true
+                            }
+                            Text {
+                                text: model.volume
+                                color: "#F8FAFC"
+                                font.family: "Courier"
+                                Layout.alignment: Qt.AlignRight
+                            }
                         }
                     }
 
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        color: "#94A3B8"
-                        radius: 3
-
-
-                        Text {
-                            text: "R2"
-                            color: "#F8FAFC"
-                        }
+                        height: 2
+                        color: "#334155"
+                        Layout.topMargin: 5
+                        Layout.bottomMargin: 5
                     }
 
+                    ListView {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        model: bidsModel
+                        delegate: RowLayout {
+                            width: ListView.view.width
+                            height: 24
+                            Text {
+                                text: model.price.toFixed(2)
+                                color: "#10B981"
+                                font.family: "Courier"
+                                Layout.fillWidth: true
+                            }
+                            Text {
+                                text: model.volume
+                                color: "#F8FAFC"
+                                font.family: "Courier"
+                                Layout.alignment: Qt.AlignRight
+                            }
+                        }
+                    }
                 }
             }
 

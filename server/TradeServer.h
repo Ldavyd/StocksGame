@@ -6,17 +6,25 @@
 #include <QWebSocket>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QTimer>
+#include <random>
 
-#include "OrderBook.h"
+#include <OrderBook.h>
 
 class TradeServer : public QObject {
     Q_OBJECT
 public:
-    explicit TradeServer(qint16 port, QObject *parent = nullptr): QObject(parent), orderBook("TECH"), orderCounter(1){
+    explicit TradeServer(qint16 port, QObject *parent = nullptr): QObject(parent), orderBook("TECH"), orderCounter(1), lastPrice(50.0) {
         server = new QWebSocketServer("QtStocksGame server", QWebSocketServer::NonSecureMode, this);
         if (server->listen(QHostAddress::Any, port)) {
             qDebug() << "Szerver fut a " << port << " porton.\n";
             connect(server, &QWebSocketServer::newConnection, this, &TradeServer::onNewConnection);
+
+            QTimer* aiTimer = new QTimer(this);
+            connect(aiTimer, &QTimer::timeout, this, &TradeServer::simulateMarket);
+            aiTimer->start(1000);
+        } else {
+            qDebug() << "[SERVER HIBA]" << server->errorString();
         }
     }
 
@@ -25,6 +33,9 @@ private slots:
         QWebSocket* client = server->nextPendingConnection();
         clients.append(client);
         qDebug() << "Uj kliens csatlakozott!\n";
+
+        QJsonObject snapshot = orderBook.getOrderBookSnapshot();
+        broadcastMessage(QJsonDocument(snapshot).toJson(QJsonDocument::Compact));
 
         connect(client, &QWebSocket::textMessageReceived, this, [this, client](const QString message){
             QJsonDocument doc = QJsonDocument::fromJson(message.toUtf8());
@@ -46,6 +57,7 @@ private slots:
                 std::vector<Trade> trades = orderBook.addOrder(order);
 
                 for (const auto& trade : trades) {
+                    lastPrice = trade.price;
                     QJsonObject tradeJson;
 
                     tradeJson["type"] = "TRADE_OCCURED";
@@ -56,6 +68,8 @@ private slots:
                     broadcastMessage(QJsonDocument(tradeJson).toJson(QJsonDocument::Compact));
                 }
 
+                QJsonObject snapshot = orderBook.getOrderBookSnapshot();
+                broadcastMessage(QJsonDocument(snapshot).toJson(QJsonDocument::Compact));
             }
 
             QJsonObject response;
@@ -71,6 +85,46 @@ private slots:
             qDebug() << "Kliens lecsatlakozott.\n";
         });
     }
+
+    void simulateMarket() {
+        std::default_random_engine engine(time(nullptr));
+        std::uniform_real_distribution<double> priceDist(0.1,1.5);
+        std::uniform_int_distribution<int> quantityDist(1, 20);
+        std::uniform_int_distribution<int> sideDist(0,1);
+
+        Order aiOrder;
+        aiOrder.orderId = orderCounter++;
+        aiOrder.symbolName = "TECH";
+        aiOrder.playerId = "Ai";
+        aiOrder.orderType = OrderType::Limit;
+        aiOrder.quantity = static_cast<unsigned int>(quantityDist(engine));
+        aiOrder.timestamp = time(nullptr);
+
+        if (sideDist(engine) == 0) {
+            aiOrder.orderSide = OrderSide::BUY;
+            aiOrder.price = lastPrice - priceDist(engine);
+        } else {
+            aiOrder.orderSide = OrderSide::SELL;
+            aiOrder.price = lastPrice + priceDist(engine);
+        }
+
+        std::vector<Trade> trades = orderBook.addOrder(aiOrder);
+
+        for (const auto& trade : trades) {
+            lastPrice = trade.price;
+            QJsonObject tradeJson;
+
+            tradeJson["type"] = "TRADE_OCCURED";
+            tradeJson["symbol"] = QString::fromStdString(trade.symbolName);
+            tradeJson["price"] = trade.price;
+            tradeJson["quantity"] = static_cast<int>(trade.quantity);
+
+            broadcastMessage(QJsonDocument(tradeJson).toJson(QJsonDocument::Compact));
+        }
+
+        QJsonObject snapshot = orderBook.getOrderBookSnapshot();
+        broadcastMessage(QJsonDocument(snapshot).toJson(QJsonDocument::Compact));
+    }
 private:
     void broadcastMessage(const QString& message) {
         for (QWebSocket* client : std::as_const(clients)){
@@ -78,6 +132,7 @@ private:
         }
     }
 
+    double lastPrice;
     QWebSocketServer *server;
     QList<QWebSocket*> clients;
     unsigned long long orderCounter;

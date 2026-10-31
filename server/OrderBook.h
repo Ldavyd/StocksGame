@@ -8,6 +8,9 @@
 #include <queue>
 #include <vector>
 
+#include <QJsonObject>
+#include <QJsonArray>
+
 using namespace std;
 
 class OrderBook {
@@ -22,6 +25,8 @@ public:
     OrderBook(string symbol): symbol(symbol) {}
 
     vector<Trade> addOrder(Order order);
+
+    QJsonObject getOrderBookSnapshot(int maxDepth = 5);
 private:
 
     vector<Trade> matchLimitOrder(Order& order);

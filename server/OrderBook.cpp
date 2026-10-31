@@ -111,3 +111,51 @@ vector<Trade> OrderBook::matchLimitOrder(Order& order) {
 
     return trades;
 }
+
+
+QJsonObject OrderBook::getOrderBookSnapshot(int maxDepth) {
+    QJsonObject snapshot;
+    QJsonArray asksArray;
+    QJsonArray bidsArray;
+
+    int count = 0;
+    for (auto it = asks.begin(); it != asks.end() && count < maxDepth; it++) {
+        QJsonObject level;
+        level["price"] = it->first;
+
+        unsigned int totalVolume = 0;
+        queue<Order> tempQueue = it->second;
+        while(!tempQueue.empty()) {
+            totalVolume += tempQueue.front().quantity;
+            tempQueue.pop();
+        }
+
+        level["volume"] = static_cast<int>(totalVolume);
+        asksArray.append(level);
+        count++;
+    }
+
+    count = 0;
+    for (auto it = bids.begin(); it != bids.end() && count < maxDepth; it++) {
+        QJsonObject level;
+        level["price"] = it->first;
+
+        unsigned int totalVolume = 0;
+        queue<Order> tempQueue = it->second;
+        while(!tempQueue.empty()) {
+            totalVolume += tempQueue.front().quantity;
+            tempQueue.pop();
+        }
+
+        level["volume"] = static_cast<int>(totalVolume);
+        bidsArray.append(level);
+        count++;
+    }
+
+    snapshot["type"] = "ORDER_BOOK_UPDATE";
+    snapshot["symbol"] = QString::fromStdString(symbol);
+    snapshot["asks"] = asksArray;
+    snapshot["bids"] = bidsArray;
+
+    return snapshot;
+}
