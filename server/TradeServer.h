@@ -11,6 +11,8 @@
 
 #include <OrderBook.h>
 
+using namespace std;
+
 class TradeServer : public QObject {
     Q_OBJECT
 public:
@@ -54,7 +56,7 @@ private slots:
                 order.quantity = static_cast<unsigned int>(obj["quantity"].toInt());
                 order.timestamp = 1000;
 
-                std::vector<Trade> trades = orderBook.addOrder(order);
+                vector<Trade> trades = orderBook.addOrder(order);
 
                 for (const auto& trade : trades) {
                     lastPrice = trade.price;
@@ -87,10 +89,10 @@ private slots:
     }
 
     void simulateMarket() {
-        std::default_random_engine engine(time(nullptr));
-        std::uniform_real_distribution<double> priceDist(0.1,1.5);
-        std::uniform_int_distribution<int> quantityDist(1, 20);
-        std::uniform_int_distribution<int> sideDist(0,1);
+        static default_random_engine engine(time(nullptr));
+        static uniform_real_distribution<double> priceDist(0.1,1.5);
+        static uniform_int_distribution<int> quantityDist(1, 20);
+        static uniform_int_distribution<int> sideDist(0,1);
 
         Order aiOrder;
         aiOrder.orderId = orderCounter++;
@@ -108,7 +110,7 @@ private slots:
             aiOrder.price = lastPrice + priceDist(engine);
         }
 
-        std::vector<Trade> trades = orderBook.addOrder(aiOrder);
+        vector<Trade> trades = orderBook.addOrder(aiOrder);
 
         for (const auto& trade : trades) {
             lastPrice = trade.price;
@@ -127,7 +129,7 @@ private slots:
     }
 private:
     void broadcastMessage(const QString& message) {
-        for (QWebSocket* client : std::as_const(clients)){
+        for (QWebSocket* client : as_const(clients)){
             client->sendTextMessage(message);
         }
     }
