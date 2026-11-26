@@ -31,6 +31,7 @@ struct Trade {
     string sellerId = "";
     string buyerId = "";
     double price = 0.0;
+    double buyerLimitPrice = 0.0;
     unsigned int quantity = 0;
     time_t timestamp = 0;
 };

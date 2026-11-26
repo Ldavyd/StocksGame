@@ -6,6 +6,8 @@ qt_add_executable(ServerEngine
     main.cpp
     OrderBook.cpp
     TradeServer.h
+    PortfolioManager.h
+    PortfolioManager.cpp
 )
 target_include_directories(ServerEngine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 

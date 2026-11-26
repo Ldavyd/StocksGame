@@ -16,17 +16,22 @@ using namespace std;
 class OrderBook {
 private:
     string symbol;
+    double lastPrice;
 
     map<double, queue<Order>> asks;
 
     map<double, queue<Order>, greater<double>> bids;
 
 public:
-    OrderBook(string symbol): symbol(symbol) {}
+    OrderBook(): symbol(""), lastPrice(0.0){}
+    OrderBook(string symbol, double initialPrice): symbol(symbol), lastPrice(initialPrice){}
 
     vector<Trade> addOrder(Order order);
 
     QJsonObject getOrderBookSnapshot(int maxDepth = 5);
+
+    double getLastPrice() const;
+    string getSymbol() const;
 private:
 
     vector<Trade> matchLimitOrder(Order& order);

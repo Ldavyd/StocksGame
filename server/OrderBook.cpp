@@ -11,6 +11,10 @@ vector<Trade> OrderBook::addOrder(Order order) {
         trades = matchLimitOrder(order);
     }
 
+    if (!trades.empty()) {
+        lastPrice = trades.back().price;
+    }
+
     return trades;
 }
 
@@ -42,6 +46,7 @@ vector<Trade> OrderBook::matchLimitOrder(Order& order) {
             trade.sellerId = firstAsk.playerId;
             trade.buyerId = order.playerId;
             trade.price = askPrice;
+            trade.buyerLimitPrice = order.price;
             trade.quantity = tradeQuantity;
             trade.timestamp = max(firstAsk.timestamp, order.timestamp);
 
@@ -87,6 +92,7 @@ vector<Trade> OrderBook::matchLimitOrder(Order& order) {
             trade.sellerId = order.playerId;
             trade.buyerId = firstBid.playerId;
             trade.price = bidPrice;
+            trade.buyerLimitPrice = firstBid.price;
             trade.quantity = tradeQuantity;
             trade.timestamp = max(firstBid.timestamp, order.timestamp);
 
@@ -156,6 +162,15 @@ QJsonObject OrderBook::getOrderBookSnapshot(int maxDepth) {
     snapshot["symbol"] = QString::fromStdString(symbol);
     snapshot["asks"] = asksArray;
     snapshot["bids"] = bidsArray;
+    snapshot["lastPrice"] = lastPrice;
 
     return snapshot;
+}
+
+double OrderBook::getLastPrice() const {
+    return lastPrice;
+}
+
+string OrderBook::getSymbol() const {
+    return symbol;
 }

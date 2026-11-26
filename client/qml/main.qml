@@ -10,10 +10,32 @@ Window {
     title: qsTr("StockGame Terminal - Alpha")
     color: "#0F172A"
 
-    property double lastPrice: 50.0
+    property var symbols: ["TECH","BIO","ENERGY"]
+    property string currentSymbol: "TECH"
+    property var prices: ({ "TECH": 50.0, "BIO": 120.0, "ENERGY": 35.0 })
+    property var holdings: ({"TECH": 0, "BIO": 0, "ENERGY": 0})
+    property var bookCache: ({})
+    property double balance: 0.0
 
     ListModel { id: asksModel }
     ListModel { id: bidsModel }
+
+    function refreshOrderBookUI() {
+        asksModel.clear();
+        bidsModel.clear();
+        let data = bookCache[currentSymbol];
+
+        if (!data)
+            return;
+
+        for (let i = data.asks.length - 1; i >= 0; i--) {
+            asksModel.append({ price: data.asks[i].price, volume: data.asks[i].volume });
+        }
+
+        for (let x = 0; data.bids.length > x; x++) {
+            bidsModel.append({ price: data.bids[x].price, volume: data.bids[x].volume });
+        }
+    }
 
     WebSocket {
         id: socket
@@ -31,19 +53,23 @@ Window {
             let data = JSON.parse(message);
 
             if (data.type === "TRADE_OCCURED") {
-                lastPrice = data.price;
-                console.log("KOTES TORTENT: " + data.quantity + " db @ " + data.price + "$");
+                let updatedPrices = Object.assign({}, prices);
+                updatedPrices[data.symbol] = data.price;
+                prices = updatedPrices;
+                console.log("[" + data.symbol + "] KOTES: " + data.quantity + " db @ " + data.price.toFixed(2) + "$");
             } else if (data.type === "ORDER_BOOK_UPDATE") {
-                asksModel.clear();
-                bidsModel.clear();
-
-                for (let i = data.asks.length - 1; i >= 0; i--) {
-                    asksModel.append({price: data.asks[i].price, volume: data.asks[i].volume});
+                bookCache[data.symbol] = data;
+                if (data.lastPrice !== undefined) {
+                    let updatedPrices = Object.assign({}, prices);
+                    updatedPrices[data.symbol] = data.lastPrice;
+                    prices = updatedPrices;
                 }
-
-                for (let x = 0; x < data.bids.length; x++) {
-                    bidsModel.append({price: data.bids[x].price, volume: data.bids[x].volume});
+                if (data.symbol === currentSymbol) {
+                    refreshOrderBookUI();
                 }
+            } else if (data.type === "PORTFOLIO_UPDATE") {
+                balance = data.balance;
+                holdings = data.holdings;
             }
         }
     }
@@ -53,18 +79,47 @@ Window {
         anchors.margins: 20
         spacing: 20
 
-        Rectangle {
+        RowLayout {
             Layout.fillWidth: true
-            height: 60
-            color: "#1E293B"
-            radius: 8
+            spacing: 12
 
-            Text {
-                anchors.centerIn: parent
-                text: "TECH: $" + lastPrice.toFixed(2)
-                color: "#10B981"
-                font.pixelSize: 24
-                font.bold: true
+            Repeater {
+                model: symbols
+                delegate: Rectangle {
+                    Layout.fillWidth: true
+                    height: 60
+                    radius: 8
+                    color: currentSymbol === modelData ? "#334155" : "#1E293B"
+                    border.color: currentSymbol === modelData ? "#38BDF8" : "transparent"
+                    border.width: 2
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            currentSymbol = modelData;
+                            refreshOrderBookUI();
+                        }
+                    }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 15
+                        Text {
+                            text: modelData
+                            color: "#F8FAFC"
+                            font.pixelSize: 18
+                            font.bold: true
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: "$" + (prices[modelData] || 0).toFixed(2)
+                            color: "#10B981"
+                            font.pixelSize: 20
+                            font.bold: true
+                        }
+                    }
+                }
             }
         }
 
@@ -85,29 +140,17 @@ Window {
                     spacing: 10
 
                     Text {
-                        text: "ORDER BOOK (TECH)"
+                        text: "ORDER BOOK (" + currentSymbol + ")"
                         color: "#94A3B8"
                         font.pixelSize: 14
                         font.bold: true
                         Layout.alignment: Qt.AlignHCenter
-                        Layout.bottomMargin: 10
                     }
 
                     RowLayout {
-                        Layout.fillHeight: true
-                        Layout.bottomMargin: 5
-
-                        Text {
-                            text: "price"
-                            color: "#64748B"
-                            Layout.fillWidth: true
-                        }
-
-                        Text {
-                            text: "qyt"
-                            color: "#64748B"
-                            Layout.alignment: Qt.AlignRight
-                        }
+                        Layout.fillWidth: true
+                        Text { text: "Price"; color: "#64748B"; Layout.fillWidth: true }
+                        Text { text: "Quantity"; color: "#64748B"; Layout.alignment: Qt.AlignRight }
                     }
 
                     ListView {
@@ -117,18 +160,8 @@ Window {
                         delegate: RowLayout {
                             width: ListView.view.width
                             height: 24
-                            Text {
-                                text: model.price.toFixed(2)
-                                color: "#EF4444"
-                                font.family: "Courier"
-                                Layout.fillWidth: true
-                            }
-                            Text {
-                                text: model.volume
-                                color: "#F8FAFC"
-                                font.family: "Courier"
-                                Layout.alignment: Qt.AlignRight
-                            }
+                            Text { text: model.price.toFixed(2); color: "#EF4444"; font.family: "Courier"; Layout.fillWidth: true }
+                            Text { text: model.volume; color: "#F8FAFC"; font.family: "Courier"; Layout.alignment: Qt.AlignRight }
                         }
                     }
 
@@ -136,8 +169,6 @@ Window {
                         Layout.fillWidth: true
                         height: 2
                         color: "#334155"
-                        Layout.topMargin: 5
-                        Layout.bottomMargin: 5
                     }
 
                     ListView {
@@ -147,18 +178,8 @@ Window {
                         delegate: RowLayout {
                             width: ListView.view.width
                             height: 24
-                            Text {
-                                text: model.price.toFixed(2)
-                                color: "#10B981"
-                                font.family: "Courier"
-                                Layout.fillWidth: true
-                            }
-                            Text {
-                                text: model.volume
-                                color: "#F8FAFC"
-                                font.family: "Courier"
-                                Layout.alignment: Qt.AlignRight
-                            }
+                            Text { text: model.price.toFixed(2); color: "#10B981"; font.family: "Courier"; Layout.fillWidth: true }
+                            Text { text: model.volume; color: "#F8FAFC"; font.family: "Courier"; Layout.alignment: Qt.AlignRight }
                         }
                     }
                 }
@@ -175,8 +196,47 @@ Window {
                     anchors.margins: 20
                     spacing: 15
 
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 75
+                        color: "#0F172A"
+                        radius: 6
+                        border.color: "#334155"
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 10
+                            spacing: 5
+
+                            Text {
+                                text: "AVAILABLE BALANCE"
+                                color: "#64748B"
+                                font.pixelSize: 10
+                                font.bold: true
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Text {
+                                    text: "$" + balance.toFixed(2)
+                                    color: "#10B981"
+                                    font.pixelSize: 18
+                                    font.bold: true
+                                }
+                                Item { Layout.fillWidth: true }
+                                Text {
+                                    text: (holdings[currentSymbol] || 0) + " " + currentSymbol
+                                    color: "#38BDF8"
+                                    font.pixelSize: 18
+                                    font.bold: true
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle { Layout.fillWidth: true; height: 2; color: "#334155" }
+
                     Text {
-                        text: "ORDER ENTRY"
+                        text: "ORDER ENTRY (" + currentSymbol + ")"
                         color: "#F8FAFC"
                         font.pixelSize: 18
                         font.bold: true
@@ -210,9 +270,10 @@ Window {
                             onClicked: {
                                 let order = {
                                     action: "ORDER",
+                                    symbol: currentSymbol,
                                     side: "BUY",
                                     quantity: parseInt(quantityId.text),
-                                    price: parseInt(priceId.text)
+                                    price: parseFloat(priceId.text)
                                 }
                                 socket.sendTextMessage(JSON.stringify(order));
                             }
@@ -226,9 +287,10 @@ Window {
                             onClicked: {
                                 let order = {
                                     action: "ORDER",
+                                    symbol: currentSymbol,
                                     side: "SELL",
                                     quantity: parseInt(quantityId.text),
-                                    price: parseInt(priceId.text)
+                                    price: parseFloat(priceId.text)
                                 }
                                 socket.sendTextMessage(JSON.stringify(order));
                             }
