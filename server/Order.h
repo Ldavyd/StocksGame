@@ -34,6 +34,7 @@ struct Trade {
     double buyerLimitPrice = 0.0;
     unsigned int quantity = 0;
     time_t timestamp = 0;
+    bool isMarketTrade = false;
 };
 
 #endif // ORDER_H

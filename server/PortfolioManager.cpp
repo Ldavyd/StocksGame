@@ -5,18 +5,19 @@
 
 using namespace std;
 
-void PortfolioManager::initPlayer(const string& playerId){
-    if (playerId == "AI")
+void PortfolioManager::initPlayer(const string& playerId, double playerBalance){
+    if (playerId == "TradeAgent" || playerBalance < 0.0)
         return;
 
     if (players.find(playerId) == players.end()) {
         players[playerId] = PlayerProfile();
-        qDebug() << "Uj jatekos regisztralva: " << playerId << " (1000$)\n";
+        players[playerId].balance = playerBalance;
+        qDebug() << "Uj jatekos regisztralva: " << playerId << " (" << playerBalance << "$)\n";
     }
 }
 
-bool PortfolioManager::placeOrder(const string& playerId, const string& symbol, OrderSide side, double price, unsigned int quantity){
-    if (playerId == "Ai")
+bool PortfolioManager::placeOrder(const string& playerId, const string& symbol, OrderType type, OrderSide side, double price, unsigned int quantity){
+    if (playerId == "TradeAgent")
         return true;
 
     if (players.find(playerId) == players.end())
@@ -25,7 +26,7 @@ bool PortfolioManager::placeOrder(const string& playerId, const string& symbol, 
     auto& profile = players[playerId];
 
     if (side == OrderSide::BUY) {
-        double required = price * quantity;
+        double required = (type == OrderType::Market)? price : price * quantity;
         if (profile.balance >= required) {
             profile.balance -= required;
             return true;
@@ -43,16 +44,21 @@ bool PortfolioManager::placeOrder(const string& playerId, const string& symbol, 
 void PortfolioManager::settleTrade(const Trade& trade){
     double totalValue = trade.price * trade.quantity;
 
-    if (trade.buyerId != "AI" && players.count(trade.buyerId)) {
+    if (trade.buyerId != "TradeAgent" && players.count(trade.buyerId)) {
+        qDebug() << trade.buyerId << " bought " << trade.quantity << " " << trade.symbolName << "\n";
         players[trade.buyerId].holdings[trade.symbolName] += trade.quantity;
 
-        double refund = trade.buyerLimitPrice * trade.quantity - totalValue;
-        if (refund > 0.0) {
-            players[trade.buyerId].balance += refund;
+        qDebug() << trade.buyerId << " has " << players[trade.buyerId].holdings[trade.symbolName] << " " << trade.symbolName << "\n";
+
+        if (!trade.isMarketTrade) {
+            double refund = trade.buyerLimitPrice * trade.quantity - totalValue;
+            if (refund > 0.0) {
+                players[trade.buyerId].balance += refund;
+            }
         }
     }
 
-    if (trade.sellerId != "AI" && players.count(trade.sellerId)) {
+    if (trade.sellerId != "TradeAgent" && players.count(trade.sellerId)) {
         players[trade.sellerId].balance += totalValue;
     }
 
@@ -66,6 +72,24 @@ void PortfolioManager::profileStats(const string& playerId) {
         qDebug() << "Jatekos:" << QString::fromStdString(playerId)
         << "Balance:" << players[playerId].balance;
     }
+}
+
+void PortfolioManager::refundCanceledOrder(const Order& order) {
+    if (order.playerId == "TradeAgent" || players.find(order.playerId) == players.end()) {
+        return;
+    }
+
+    auto& profile = players[order.playerId];
+
+    if (order.orderSide == OrderSide::BUY) {
+        double refund = order.price * order.quantity;
+        profile.balance = profile.balance + refund;
+    } else {
+        profile.holdings[order.symbolName] += order.quantity;
+    }
+
+    qDebug() << "[REFUND] Megbizas visszavonva (#" << order.orderId << "):"
+             << QString::fromStdString(order.playerId) << "visszakapta a fedezetet.";
 }
 
 PlayerProfile PortfolioManager::getProfile(const string& playerId) {

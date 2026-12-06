@@ -11,6 +11,7 @@ qt_add_qml_module(StockClient
     URI StockApp
     VERSION 1.0
     QML_FILES qml/main.qml
+    QML_FILES qml/PriceChart.qml
 )
 
 target_link_libraries(StockClient PRIVATE
