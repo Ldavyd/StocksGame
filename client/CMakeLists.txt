@@ -12,6 +12,9 @@ qt_add_qml_module(StockClient
     VERSION 1.0
     QML_FILES qml/main.qml
     QML_FILES qml/PriceChart.qml
+    QML_FILES qml/LobbyView.qml
+    QML_FILES qml/GameView.qml
+    QML_FILES qml/GameResultView.qml
 )
 
 target_link_libraries(StockClient PRIVATE

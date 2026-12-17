@@ -1,0 +1,42 @@
+[
+  {
+    "symbol": "SINGLE",
+    "text": "Breaking: {SYMBOL} beats quarterly earnings expectations by a wide margin!",
+    "impact": 0.12
+  },
+  {
+    "symbol": "SINGLE",
+    "text": "Regulatory investigation announced into {SYMBOL} operations; investors sell off.",
+    "impact": -0.13
+  },
+  {
+    "symbol": "SINGLE",
+    "text": "Major institutional fund discloses a massive new stake in {SYMBOL}.",
+    "impact": 0.10
+  },
+  {
+    "symbol": "SINGLE",
+    "text": "Supply chain bottleneck forces {SYMBOL} to lower full-year guidance.",
+    "impact": -0.10
+  },
+  {
+    "symbol": "SINGLE",
+    "text": "Analyst upgrade: {SYMBOL} named top sector pick following product unveiling.",
+    "impact": 0.09
+  },
+  {
+    "symbol": "SINGLE",
+    "text": "Executive shakeup at {SYMBOL} sparks uncertainty across trading desks.",
+    "impact": -0.08
+  },
+  {
+    "symbol": "ALL",
+    "text": "Central bank signals unexpected rate cut, triggering a broad market rally!",
+    "impact": 0.08
+  },
+  {
+    "symbol": "ALL",
+    "text": "Hotter-than-expected inflation report triggers market-wide selling pressure.",
+    "impact": -0.08
+  }
+]

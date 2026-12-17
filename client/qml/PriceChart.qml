@@ -5,11 +5,12 @@ Rectangle {
     id: root
     color: "#1E293B"
     radius: 8
+    clip: true
 
     property string symbol: ""
     property var pricePoints: []
-    property double currentPrice: pricePoints.length > 0 ? pricePoints[pricePoints.length - 1] : 0.0
-    property double startPrice: pricePoints.length > 0 ? pricePoints[0] : 0.0
+    property double currentPrice: (pricePoints.length > 0) ? pricePoints[pricePoints.length - 1] : 0.0
+    property double startPrice: (pricePoints.length > 0) ? pricePoints[0] : 0.0
     property double changePercent: startPrice > 0 ? ((currentPrice - startPrice) / startPrice) * 100.0 : 0.0
     property bool isPositive: currentPrice >= startPrice
 
@@ -112,7 +113,7 @@ Rectangle {
                 }
 
                 var spread = maxP - minP;
-                if (spread < 0.05) {
+                if (spread < 0.2) {
                     var margin = Math.max(0.5, maxP * 0.01);
                     minP -= margin;
                     maxP += margin;
@@ -162,6 +163,25 @@ Rectangle {
                 }
 
                 var stepX = plotW / (pp.length - 1);
+
+                var gradient = context.createLinearGradient(0, padTop, 0, padTop + plotH);
+                if (root.isPositive) {
+                    gradient.addColorStop(0, "#DB10B981");
+                    gradient.addColorStop(1, "transparent");
+                } else {
+                    gradient.addColorStop(0, "#DBEF4444");
+                    gradient.addColorStop(1, "transparent");
+                }
+
+                context.beginPath();
+                context.moveTo(padLeft, padTop + plotH);
+                for (var j = 0; j < pp.length; j++) {
+                    context.lineTo(padLeft + j * stepX, getY(pp[j]));
+                }
+                context.lineTo(padLeft + (pp.length - 1) * stepX, padTop + plotH);
+                context.closePath();
+                context.fillStyle = gradient;
+                context.fill();
 
                 context.beginPath();
                 context.strokeStyle = lineColor;

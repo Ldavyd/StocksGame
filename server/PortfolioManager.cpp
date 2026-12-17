@@ -47,6 +47,7 @@ void PortfolioManager::settleTrade(const Trade& trade){
     if (trade.buyerId != "TradeAgent" && players.count(trade.buyerId)) {
         qDebug() << trade.buyerId << " bought " << trade.quantity << " " << trade.symbolName << "\n";
         players[trade.buyerId].holdings[trade.symbolName] += trade.quantity;
+        players[trade.buyerId].tradedSymbols[trade.symbolName] += trade.quantity;
 
         qDebug() << trade.buyerId << " has " << players[trade.buyerId].holdings[trade.symbolName] << " " << trade.symbolName << "\n";
 
@@ -60,6 +61,7 @@ void PortfolioManager::settleTrade(const Trade& trade){
 
     if (trade.sellerId != "TradeAgent" && players.count(trade.sellerId)) {
         players[trade.sellerId].balance += totalValue;
+        players[trade.sellerId].tradedSymbols[trade.symbolName] += trade.quantity;
     }
 
     qDebug() << "Kotes elszamolva:" << trade.quantity << "db @" << trade.price << "$ |"
@@ -97,4 +99,22 @@ PlayerProfile PortfolioManager::getProfile(const string& playerId) {
         return players[playerId];
     }
     return PlayerProfile();
+}
+
+string PortfolioManager::getMostTradedSymbol(const string& playerId) const {
+    auto it = players.find(playerId);
+
+    if (it == players.end() || it->second.tradedSymbols.empty()) {
+        return "None";
+    }
+    string favouriteSymbol = "None";
+    unsigned int tradedTimes = 0;
+
+    for (const auto& [symbol, tradeTimes] : it->second.tradedSymbols) {
+        if (tradeTimes > tradedTimes) {
+            tradedTimes = tradeTimes;
+            favouriteSymbol = symbol;
+        }
+    }
+    return favouriteSymbol;
 }

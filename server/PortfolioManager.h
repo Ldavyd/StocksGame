@@ -10,6 +10,7 @@ using namespace std;
 struct PlayerProfile {
     double balance;
     map<string, unsigned int> holdings;
+    map<string, unsigned int> tradedSymbols;
 };
 
 class PortfolioManager {
@@ -28,6 +29,13 @@ public:
     void refundCanceledOrder(const Order& order);
 
     PlayerProfile getProfile(const std::string& playerId);
+
+    string getMostTradedSymbol(const string& playerId) const;
+
+    const map<string, PlayerProfile>& getAllPlayers() const {
+        return players;
+    }
+
 };
 
 #endif // PORFOLIOMANAGER_H
