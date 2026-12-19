@@ -39,7 +39,4 @@ add_custom_command(TARGET ServerEngine POST_BUILD
         "$<TARGET_FILE_DIR:ServerEngine>/news_template.json"
 )
 
-deploy_qt_app(ServerEngine "${CMAKE_CURRENT_SOURCE_DIR}/qml" server)
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/news_template.json"
-    DESTINATION server
-)
+deploy_qt_app(ServerEngine "${CMAKE_CURRENT_SOURCE_DIR}/qml")
