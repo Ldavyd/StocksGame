@@ -56,7 +56,6 @@ public:
 
         server = new QWebSocketServer(serverName, QWebSocketServer::NonSecureMode, this);
         if (server->listen(QHostAddress::Any, port)) {
-            qDebug() << "Szerver fut a " << port << " porton.\n";
             connect(server, &QWebSocketServer::newConnection, this, &TradeServer::onNewConnection);
 
             tradeAgentTimer = new QTimer(this);
@@ -78,7 +77,7 @@ public:
                 changeTargetPrices->start(100000);
             }
         } else {
-            qDebug() << "[SERVER HIBA]" << server->errorString();
+            qDebug() << "[SERVER ERROR]" << server->errorString();
         }
     }
 
@@ -282,7 +281,7 @@ private slots:
         clients[client] = playerId;
         emit matchUpdated(serverPort, statusString(), remainingSec, clients.size());
 
-        qDebug() << playerId << " csatlakozott!\n";
+        qDebug() << "[SERVER]" << playerId << "connected!\n";
 
         portfolioManager.initPlayer(playerId);
         sendPortfolioUpdate(client, playerId);
@@ -357,7 +356,6 @@ private slots:
                     qDebug() << "Order not occurred, not enough coverage << " << playerId.c_str() << "\n";
                     return;
                 }
-                qDebug() << "sendPortfolioUpdate\n";
                 sendPortfolioUpdate(client, playerId);
 
                 Order order;
@@ -440,7 +438,6 @@ private slots:
         }
 
         QJsonObject newsJson = newsGenerator.triggerRandomNews(activeSymbols);
-        qDebug() << "[NEWS]" << newsJson["symbol"].toString() << "-" << newsJson["text"].toString();
         broadcastMessage(QJsonDocument(newsJson).toJson(QJsonDocument::Compact));
 
         for (auto& [symbol, book] : orderBooks) {

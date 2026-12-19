@@ -166,7 +166,6 @@ vector<Trade> OrderBook::matchMarketOrder(Order& order) {
             }
         }
     } else {
-        qDebug() << "SELL\n";
         while(order.quantity && !bids.empty()) {
             auto BestBidIt = bids.begin();
             double bidPrice = BestBidIt->first;

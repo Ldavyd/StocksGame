@@ -1,5 +1,4 @@
 #include <PortfolioManager.h>
-#include <iostream>
 #include <qdebug.h>
 #include <qlogging.h>
 
@@ -12,7 +11,6 @@ void PortfolioManager::initPlayer(const string& playerId, double playerBalance){
     if (players.find(playerId) == players.end()) {
         players[playerId] = PlayerProfile();
         players[playerId].balance = playerBalance;
-        qDebug() << "Uj jatekos regisztralva: " << playerId << " (" << playerBalance << "$)\n";
     }
 }
 
@@ -45,11 +43,8 @@ void PortfolioManager::settleTrade(const Trade& trade){
     double totalValue = trade.price * trade.quantity;
 
     if (trade.buyerId != "TradeAgent" && players.count(trade.buyerId)) {
-        qDebug() << trade.buyerId << " bought " << trade.quantity << " " << trade.symbolName << "\n";
         players[trade.buyerId].holdings[trade.symbolName] += trade.quantity;
         players[trade.buyerId].tradedSymbols[trade.symbolName] += trade.quantity;
-
-        qDebug() << trade.buyerId << " has " << players[trade.buyerId].holdings[trade.symbolName] << " " << trade.symbolName << "\n";
 
         if (!trade.isMarketTrade) {
             double refund = trade.buyerLimitPrice * trade.quantity - totalValue;
