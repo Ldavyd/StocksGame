@@ -83,10 +83,10 @@ public:
     }
 
     ~TradeServer() override {
-        stopServer();
+        stopServer(false);
     }
 
-    void stopServer() {
+    void stopServer(bool finished = true) {
         if (state == MatchState::FINISHED)
             return;
 
@@ -104,6 +104,12 @@ public:
 
         if (changeTargetPrices)
             changeTargetPrices->stop();
+
+        QJsonObject statusJson;
+        statusJson["type"] = "MATCH_STATUS";
+        statusJson["status"] = statusString();
+        statusJson["remainingSeconds"] = remainingSec;
+        broadcastMessage(QJsonDocument(statusJson).toJson(QJsonDocument::Compact));
 
         struct PlayerResult {
             string playerId;
@@ -146,8 +152,9 @@ public:
                 });
 
         int totalPlayers = static_cast<int>(leaderboard.size());
+        const auto currentClients = clients;
 
-        for (auto it = clients.begin(); it != clients.end(); ++it) {
+        for (auto it = currentClients.begin(); it != currentClients.end(); ++it) {
             QWebSocket* client = it.key();
             const string& playerId = it.value();
 
@@ -179,7 +186,12 @@ public:
             server->close();
         }
         emit matchUpdated(serverPort, statusString(), remainingSec, clients.size());
-        emit matchFinished(serverPort);
+
+        if (finished) {
+            QTimer::singleShot(250, this, [this]() {
+                emit matchFinished(serverPort);
+            });
+        }
     }
 
     QString statusString() const {
@@ -412,6 +424,10 @@ private slots:
         });
 
         connect(client, &QWebSocket::disconnected, this, [this, client](){
+            if (!clients.contains(client)) {
+                client->deleteLater();
+                return;
+            }
             qDebug() << clients[client] << " lecsatlakozott.\n";
             clients.remove(client);
             emit matchUpdated(serverPort, statusString(), remainingSec, clients.size());
@@ -516,8 +532,11 @@ private slots:
     }
 private:
     void broadcastMessage(const QString& message) {
-        for (QWebSocket* client : clients.keys()){
-            client->sendTextMessage(message);
+        const QList<QWebSocket*> fixedKeys = clients.keys();
+        for (QWebSocket* client : fixedKeys){
+            if (client && client->isValid()) {
+                client->sendTextMessage(message);
+            }
         }
     }
 

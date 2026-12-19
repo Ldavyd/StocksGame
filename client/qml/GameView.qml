@@ -448,7 +448,9 @@ ColumnLayout {
                             radius: 4
                         }
 
-                        onClicked: root.orderTypeSelected("LIMIT")
+                        onClicked: {
+                            root.orderTypeSelected("LIMIT")
+                        }
                     }
 
                     Button {
@@ -467,7 +469,10 @@ ColumnLayout {
                             radius: 4
                         }
 
-                        onClicked: root.orderTypeSelected("MARKET")
+                        onClicked: {
+                            priceId.text = ""
+                            root.orderTypeSelected("MARKET")
+                        }
                     }
                 }
 
@@ -484,7 +489,6 @@ ColumnLayout {
                     Layout.fillWidth: true
                     enabled: root.selectedOrderType === "LIMIT"
                     placeholderText: root.selectedOrderType === "LIMIT" ? "Limit Price (e.g. 50.0)" : "Market Price (Best Available)"
-                    text: root.selectedOrderType === "MARKET" ? "" : text
                     color: enabled ? "white" : "#64748B"
 
                     background: Rectangle {
@@ -516,6 +520,7 @@ ColumnLayout {
 
                         onClicked: {
                             let inQuantity = parseInt(quantityId.text);
+                            priceId.text.replace(",", ".");
                             let inPrice = selectedOrderType === "LIMIT" ? parseFloat(priceId.text) : 0.0;
                             if (isNaN(inQuantity) || inQuantity <= 0)
                                 return;
@@ -543,6 +548,7 @@ ColumnLayout {
 
                         onClicked: {
                             let inQuantity = parseInt(quantityId.text);
+                            priceId.text.replace(",", ".");
                             let inPrice = selectedOrderType === "LIMIT" ? parseFloat(priceId.text) : 0.0;
                             if (isNaN(inQuantity) || inQuantity <= 0)
                                 return;

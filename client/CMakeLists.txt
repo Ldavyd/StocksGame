@@ -24,3 +24,9 @@ target_link_libraries(StockClient PRIVATE
     Qt6::Quick
     Qt6::WebSockets
 )
+
+if(WIN32)
+    set_target_properties(StockClient PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()
+
+deploy_qt_app(StockClient "${CMAKE_CURRENT_SOURCE_DIR}/qml" client)

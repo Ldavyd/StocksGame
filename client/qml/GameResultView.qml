@@ -105,7 +105,7 @@ Item {
                         Item { Layout.fillWidth: true }
 
                         Text {
-                            property double finalVal: root.matchResults.score || 0.0
+                            property double finalVal: root.matchResults.finalScore || 0.0
                             text: "$" + finalVal.toLocaleString(Qt.locale(), 'f', 2)
                             color: finalVal >= 1000.0 ? "#10B981" : "#EF4444"
                             font.pixelSize: 18

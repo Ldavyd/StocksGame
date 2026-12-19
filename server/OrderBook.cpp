@@ -261,20 +261,29 @@ QJsonObject OrderBook::getOrderBookSnapshot(int maxDepth) {
 }
 
 void OrderBook::calculateMarketBuy(int& buyQuantity, double& fullCost) const {
-    unsigned int remaining = static_cast<unsigned int>(buyQuantity);
     fullCost = 0.0;
+    if (buyQuantity <= 0) {
+        buyQuantity = 0;
+        return;
+    }
+
+    unsigned int remaining = static_cast<unsigned int>(buyQuantity);
+    unsigned int fillQuantity = 0;
 
     for (const auto& [askPrice, askDeque] : asks) {
-        if (remaining == 0) break;
+        if (remaining == 0)
+            break;
 
-        deque<Order> deque = askDeque;
-        while (!deque.empty() && remaining > 0) {
-            unsigned int take = min(remaining, deque.front().quantity);
+        for (const auto& order : askDeque) {
+            if (remaining == 0)
+                break;
+            unsigned int take = min(remaining, order.quantity);
             fullCost += askPrice * take;
             remaining -= take;
-            deque.pop_front();
+            fillQuantity += take;
         }
     }
+    buyQuantity = static_cast<int>(fillQuantity);
 }
 
 unsigned int OrderBook::getAvailableBids(unsigned int requestedQuantity) const {
