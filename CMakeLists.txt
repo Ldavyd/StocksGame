@@ -19,12 +19,12 @@ endif()
 
 function(deploy_qt_app target_name qml_dir)
     if(WIN32)
-        if(WINDEPLOYQT_EXECUTABLE)
+        if(WINDEPLOYQT_EXECUTABLE AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
             add_custom_command(TARGET ${target_name} POST_BUILD
                 COMMAND "${WINDEPLOYQT_EXECUTABLE}"
                     --qmldir "${qml_dir}"
                     --no-translations
-                    "$<IF:$<CONFIG:Debug>,--debug,--release>"
+                    --release
                     "$<TARGET_FILE:${target_name}>"
                 COMMENT "Deploying Qt runtime for ${target_name}..."
                 VERBATIM
