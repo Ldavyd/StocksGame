@@ -63,17 +63,6 @@ void PortfolioManager::settleTrade(const Trade& trade){
         players[trade.sellerId].balance += totalValue;
         players[trade.sellerId].tradedSymbols[trade.symbolName] += trade.quantity;
     }
-
-    qDebug() << "Kotes elszamolva:" << trade.quantity << "db @" << trade.price << "$ |"
-             << "Vevo:" << QString::fromStdString(trade.buyerId)
-             << "| Elado:" << QString::fromStdString(trade.sellerId);
-}
-
-void PortfolioManager::profileStats(const string& playerId) {
-    if (players.find(playerId) != players.end()) {
-        qDebug() << "Jatekos:" << QString::fromStdString(playerId)
-        << "Balance:" << players[playerId].balance;
-    }
 }
 
 void PortfolioManager::refundCanceledOrder(const Order& order) {
@@ -89,9 +78,6 @@ void PortfolioManager::refundCanceledOrder(const Order& order) {
     } else {
         profile.holdings[order.symbolName] += order.quantity;
     }
-
-    qDebug() << "[REFUND] Megbizas visszavonva (#" << order.orderId << "):"
-             << QString::fromStdString(order.playerId) << "visszakapta a fedezetet.";
 }
 
 PlayerProfile PortfolioManager::getProfile(const string& playerId) {

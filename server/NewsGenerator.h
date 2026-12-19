@@ -63,10 +63,7 @@ public:
                         templates.push_back(newsTemplate);
                     }
                 }
-                qDebug() << "[NEWS] Loaded" << templates.size() << "templates from" << filePath;
             }
-        }else {
-            qDebug() << "[NEWS WARNING] Could not open" << filePath << "- using fallback template.";
         }
 
         if (templates.empty()) {

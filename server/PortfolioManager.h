@@ -24,8 +24,6 @@ public:
 
     void settleTrade(const Trade& trade);
 
-    void profileStats(const string& playerId);
-
     void refundCanceledOrder(const Order& order);
 
     PlayerProfile getProfile(const std::string& playerId);

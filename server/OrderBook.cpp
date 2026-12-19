@@ -134,7 +134,6 @@ vector<Trade> OrderBook::matchMarketOrder(Order& order) {
             auto& askDeque = BestAskIt->second;
 
             if (askDeque.empty()) {
-                qDebug() << "wtf\n";
                 asks.erase(BestAskIt);
                 continue;
             }
@@ -153,7 +152,6 @@ vector<Trade> OrderBook::matchMarketOrder(Order& order) {
             trade.timestamp = max(firstAsk.timestamp, order.timestamp);
             trade.isMarketTrade = true;
 
-            qDebug() << "trade was added\n";
             trades.push_back(trade);
 
             order.quantity -= tradeQuantity;
@@ -194,7 +192,6 @@ vector<Trade> OrderBook::matchMarketOrder(Order& order) {
             trade.timestamp = max(firstBid.timestamp, order.timestamp);
 
             trades.push_back(trade);
-            qDebug() << "Trade Added\n";
 
             order.quantity -= tradeQuantity;
             firstBid.quantity -= tradeQuantity;

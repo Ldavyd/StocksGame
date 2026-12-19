@@ -334,7 +334,7 @@ private slots:
                     if (side == OrderSide::BUY) {
                         orderBooks[symbol].calculateMarketBuy(quantity, price);
                         if (quantity == 0) {
-                            qDebug() << "[SERVER] Market BUY elutasitva: Nincs elado a konyvben!";
+                            qDebug() << "[SERVER] Market BUY did not occurr, no seller in OrderBook";
                             return;
                         }
                     }else {
@@ -344,7 +344,7 @@ private slots:
                         unsigned int availableQuantity = orderBooks[symbol].getAvailableBids(static_cast<unsigned int>(quantity));
                         qDebug() << "quantity: " << quantity << " price: " << price << "\n";
                         if (availableQuantity == 0) {
-                            qDebug() << "[SERVER] Market SELL elutasitva: Nincs vevo a konyvben!";
+                            qDebug() << "[SERVER] Market SELL did not occurr, no buyer in OrderBook";
                             return;
                         }
                         quantity = static_cast<int>(availableQuantity);
@@ -354,8 +354,7 @@ private slots:
                 qDebug() << "placeOrder\n";
 
                 if (!portfolioManager.placeOrder(playerId, symbol, type, side, price, quantity)) {
-                    qDebug() << "Order elutasitva: Nincs elegendo fedezet! << " << playerId.c_str() << "\n";
-                    portfolioManager.profileStats(playerId);
+                    qDebug() << "Order not occurred, not enough coverage << " << playerId.c_str() << "\n";
                     return;
                 }
                 qDebug() << "sendPortfolioUpdate\n";
@@ -370,8 +369,6 @@ private slots:
                 order.price = price;
                 order.quantity = static_cast<unsigned int>(quantity);
                 order.timestamp = time(nullptr);
-
-                qDebug() << "Add to trades\n";
 
                 vector<Trade> trades = orderBooks[symbol].addOrder(order);
                 qDebug() << "Trades = " << (trades.empty()?"empty":"not empty") << "\n";
@@ -428,7 +425,7 @@ private slots:
                 client->deleteLater();
                 return;
             }
-            qDebug() << clients[client] << " lecsatlakozott.\n";
+            qDebug() << "[SERVER] " << clients[client] << " disconnected.\n";
             clients.remove(client);
             emit matchUpdated(serverPort, statusString(), remainingSec, clients.size());
             client->deleteLater();

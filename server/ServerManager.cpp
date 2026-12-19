@@ -16,11 +16,11 @@ ServerManager::ServerManager(quint16 lobbyPort, QObject* parent)
 {
     currentLobbyServer = new QWebSocketServer("StockGame Lobby", QWebSocketServer::NonSecureMode, this);
     if (currentLobbyServer->listen(QHostAddress::Any, currentLobbyPort)) {
-        qDebug() << "[LOBBY] Fomenu szerver elindult a" << currentLobbyPort << "porton.";
+        qDebug() << "[LOBBY] Lobby started at" << currentLobbyPort << "port.";
         connect(currentLobbyServer, &QWebSocketServer::newConnection,
                 this, &ServerManager::onLobbyClientConnected);
     } else {
-        qDebug() << "[LOBBY HIBA]" << currentLobbyServer->errorString();
+        qDebug() << "[LOBBY ERROR]" << currentLobbyServer->errorString();
     }
 }
 
@@ -54,7 +54,7 @@ void ServerManager::createServer(const QString& name,
                                  int durationSeconds,
                                  int symbolCount)
 {
-    QString cleanName = name.trimmed().isEmpty() ? QString("Tőzsde #%1").arg(nextServerId) : name.trimmed();
+    QString cleanName = name.trimmed().isEmpty() ? QString("Server #%1").arg(nextServerId) : name.trimmed();
 
     vector<pair<string, double>> generated = generateRandomSymbols(symbolCount);
 
